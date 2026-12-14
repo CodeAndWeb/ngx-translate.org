@@ -44,6 +44,7 @@ subscriptions needed.
 - [get](#get): one-shot `Observable` once translations are loaded
 - [getStreamOnTranslationChange](#getstreamontranslationchange): observable that re-emits on translation changes
 - [Per-call `lang` parameter](#per-call-lang): applies to `translate`, `get`, `instant`, `stream`, `getStreamOnTranslationChange`, `getParsedResult`
+- [lookupTranslation](#lookuptranslation) (unreleased): customize how a subclass finds a translation and its source language
 
 ##### Browser defaults
 - [getBrowserCultureLang](#getbrowserculturelang): e.g. `"de-DE"`
@@ -733,6 +734,27 @@ englishLabel = this.translate.translate('LABEL', undefined, 'en');
 // One-shot read from a specific language
 const fr = this.translate.instant('TITLE', undefined, 'fr');
 ~~~
+
+### lookupTranslation
+
+:::note[Unreleased]
+This protected method and the `TranslationLookupResult` type are part of
+[core PR #1704](https://github.com/ngx-translate/core/pull/1704).
+:::
+
+Override `lookupTranslation(key, lang?)` in a `TranslateService` subclass to
+return a translation together with its [interpolation context](/reference/translate-parser-api/#interpolation-context).
+See [Migrate to `lookupTranslation()`](/reference/translate-parser-api/#migrate-to-lookuptranslation)
+for a before-and-after example.
+
+Call `super.lookupTranslation(key, lang)` for the default lookup. It searches
+the specified language or, if you omit `lang`, the current language followed
+by the fallback chain. On a miss, it asks the parent service, if any.
+
+Return `undefined` to treat the key as missing. Translation requests then use
+the missing translation handler. `hasTranslationKey()` checks the result
+without calling the handler. An empty string counts as a translation, while
+`null` and `undefined` count as missing.
 
 ## Event Observables
 

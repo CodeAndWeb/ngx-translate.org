@@ -140,8 +140,12 @@ optional argument and forward it when calling `super`. Custom implementations of
 
 ### Service subclass compatibility
 
-If you override the protected `TranslateService.getTextToInterpolate()` method,
-forward its optional third argument to preserve context from the default lookup:
+In v18.1, forward the optional third argument of `getTextToInterpolate()`
+when you delegate to the default lookup. For a custom value, call `onLookup`
+with the value and its source language before returning it.
+
+This override supplies an English label for `status.ok` unless the caller
+requests a specific language.
 
 ```ts
 import {
@@ -159,17 +163,59 @@ export class CustomTranslateService extends TranslateService {
       context: InterpolationContext;
     }) => void,
   ): InterpolatableTranslation {
+    if (key === 'status.ok' && lang === undefined) {
+      const translation = 'OK';
+      onLookup?.({ translation, context: { key, lang: 'en' } });
+      return translation;
+    }
     return super.getTextToInterpolate(key, lang, onLookup);
   }
 }
 ```
 
-For a custom translation source, call `onLookup` with the translation and its
-context before returning the translation. Report context for the final value if
-you replace a delegated result. The callback is synchronous and optional.
+The callback is synchronous and optional. If you replace a delegated value,
+report the context of the final value. The service discards a report when
+its translation differs from the returned value. If two languages both use
+`'OK'`, comparing the strings cannot tell you which language supplied it.
 
-Existing two-argument overrides keep their translation behavior, but their parser
-context contains only the requested key when they do not forward the callback.
-The service discards reported context if its translation differs from the final
-return value. Equal strings cannot establish their source language, so overrides
-remain responsible for reporting the correct context.
+Existing two-argument overrides still work. Without a report, the parser
+receives the requested key and `context.lang` is undefined.
+
+### Migrate to `lookupTranslation()`
+
+:::note[Unreleased]
+[Core PR #1704](https://github.com/ngx-translate/core/pull/1704) deprecates
+`getTextToInterpolate()`. Existing overrides still run. Use the callback
+above until your version of `@ngx-translate/core` exports `TranslationLookupResult`.
+:::
+
+1. Replace the `getTextToInterpolate()` override with [`lookupTranslation()`](/reference/translate-service-api/#lookuptranslation).
+2. Return `{ translation, context }` for custom values. Omit `context.lang` if the source language is unknown.
+3. Delegate other keys to `super.lookupTranslation(key, lang)` and return its result unchanged.
+
+```ts
+import { TranslateService, type TranslationLookupResult } from '@ngx-translate/core';
+
+export class StatusTranslateService extends TranslateService {
+  protected override lookupTranslation(
+    key: string,
+    lang?: string,
+  ): TranslationLookupResult | undefined {
+    if (key === 'status.ok' && lang === undefined) {
+      return { translation: 'OK', context: { key, lang: 'en' } };
+    }
+    return super.lookupTranslation(key, lang);
+  }
+}
+```
+
+With German active, `instant('status.ok')` returns `'OK'` and the parser
+receives `{ key: 'status.ok', lang: 'en' }`. An explicit request such as
+`instant('status.ok', undefined, 'de')` uses the German lookup instead.
+
+If you redirect a lookup to another key, the parser still receives the
+originally requested key and the language that supplied the translation.
+
+If a parent service still overrides `getTextToInterpolate()`, it can receive
+`onLookup` during `hasTranslationKey()`. The new hook requests the source
+language even when checking whether a key exists.

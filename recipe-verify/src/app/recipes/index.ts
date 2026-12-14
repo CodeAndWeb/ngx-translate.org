@@ -16,3 +16,4 @@ export * from "./task-5-5-12-on-refresh";
 export * from "./task-5-5-13-compiler-guide";
 export * from "./task-1129-ngx-translate-alias";
 export * from "./task-1646-parser-context";
+export * from "./task-1704-lookup-translation";

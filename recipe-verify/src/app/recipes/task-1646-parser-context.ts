@@ -42,6 +42,11 @@ export class CustomTranslateService extends TranslateService {
       context: InterpolationContext;
     }) => void,
   ): InterpolatableTranslation {
+    if (key === 'status.ok' && lang === undefined) {
+      const translation = 'OK';
+      onLookup?.({ translation, context: { key, lang: 'en' } });
+      return translation;
+    }
     return super.getTextToInterpolate(key, lang, onLookup);
   }
 }
