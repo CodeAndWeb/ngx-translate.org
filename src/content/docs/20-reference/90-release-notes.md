@@ -10,6 +10,14 @@ For the canonical machine-readable release record, see the
 
 This page summarizes user-facing changes in each release.
 
+## v19 (unreleased)
+
+[`TranslatePipe`](https://github.com/ngx-translate/core/pull/1701) now checks
+interpolation arguments in TypeScript and strict Angular templates. It accepts
+an optional language after the parameters. Earlier versions ignored that
+argument. See the [v19 migration guide](/getting-started/migration-guide-v19/)
+for conditional parameters, extracted types and trailing arguments.
+
 ## v18.1.0
 
 Upgrade both packages together:

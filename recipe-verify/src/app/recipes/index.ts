@@ -2,6 +2,7 @@
 // Add one line per new task-*.ts file as Phase 2 / Phase 5 tasks land.
 export * from "./_template";
 export * from "./task-1682-retry-policy";
+export * from "./task-1701-translate-pipe";
 export * from "./task-2-1-loader";
 export * from "./task-2-2-missing";
 export * from "./task-2-3-parser";

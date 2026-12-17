@@ -89,8 +89,12 @@ export default defineConfig({
                       link: "/getting-started/translating-your-components/"
                   },
                   {
-                      label: "Migration guide",
+                      label: "Migration guide v17 → v18",
                       link: "/getting-started/migration-guide/"
+                  },
+                  {
+                      label: "Migration guide v18 → v19 (preview)",
+                      link: "/getting-started/migration-guide-v19/"
                   }
               ]
           }, {
