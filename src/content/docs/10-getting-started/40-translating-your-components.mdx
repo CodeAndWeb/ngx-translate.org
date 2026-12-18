@@ -83,6 +83,30 @@ In the language file, use `{{name}}` as placeholder:
 }
 ~~~
 
+#### Override the language for one binding (v19 preview)
+
+In v19, pass the language after the interpolation parameters. Use `undefined`
+when the translation has no parameters. The second example uses Angular's
+`AsyncPipe`, so import it from `@angular/common` and add it to the component's
+`imports`.
+
+~~~html
+<p>{{ 'app.title' | translate:undefined:'fr' }}</p>
+<p>{{ 'app.hello' | translate:{ name: name }:(language$ | async) }}</p>
+~~~
+
+[Load the translations](/recipes/per-call-language/) before selecting a language.
+The pipe neither loads them nor changes the active language. With an explicit
+language, it checks only that language in the current service and its parents.
+If the key is missing, the missing translation handler runs and returns the key
+by default, even if a fallback language has a translation.
+
+Pass `null` or `undefined` to restore normal lookup. This also applies while
+`language$ | async` returns `null` before its first value.
+
+See the [v19 migration guide](/getting-started/migration-guide-v19/) for
+the new argument types and how to update existing bindings.
+
 ### TranslateDirective
 
 This is how you use the **directive**:
